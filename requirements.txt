@@ -1,0 +1,12 @@
+# Decision-Focused Text Summarization System
+# Python 3.8+ recommended
+
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# NLP and text processing
+nltk==3.8.1
+scikit-learn==1.3.2
+
+# Optional: for richer tokenization (uncomment if needed)
+# spacy>=3.7.0

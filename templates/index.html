@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decision-Focused Text Summarization</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <h1 class="logo">Decision-Focused Summarization</h1>
+        <p class="tagline">Multi-level, role-aware summaries with confidence &amp; faithfulness scoring</p>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="input-section card">
+        <h2 class="section-title">Input</h2>
+        <form id="summarize-form" class="form">
+          <div class="form-group">
+            <label for="text">Long text (1000+ words supported)</label>
+            <textarea id="text" name="text" rows="12" placeholder="Paste or type your document here…" minlength="100"></textarea>
+            <span class="hint" id="word-count">0 words</span>
+          </div>
+          <div class="form-group">
+            <label for="role">Audience / Role</label>
+            <select id="role" name="role">
+              {% for key, config in roles.items() %}
+              <option value="{{ key }}">{{ config.label }} — {{ config.description }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Generate Summary</button>
+        </form>
+        <div id="loading" class="loading" aria-hidden="true">Generating summary…</div>
+        <div id="error" class="error" role="alert" aria-hidden="true"></div>
+      </section>
+
+      <section id="output-section" class="output-section card" aria-hidden="true">
+        <h2 class="section-title">Summary</h2>
+
+        <div class="scores">
+          <div class="score-item">
+            <span class="score-label-wrap">
+              <span class="score-label">Confidence</span>
+              <span class="info-icon" aria-hidden="true">ⓘ</span>
+              <span class="tooltip" role="tooltip">Measures summary quality and coverage. High confidence means the summary is coherent and well-structured.</span>
+            </span>
+            <span class="score-value" id="score-confidence">—</span>
+            <div class="score-bar"><span class="score-fill" id="bar-confidence"></span></div>
+          </div>
+          <div class="score-item">
+            <span class="score-label-wrap">
+              <span class="score-label">Faithfulness</span>
+              <span class="info-icon" aria-hidden="true">ⓘ</span>
+              <span class="tooltip" role="tooltip">Measures how well the summary is grounded in the source text. Low faithfulness indicates possible paraphrasing or unsupported statements.</span>
+            </span>
+            <span class="score-value" id="score-faithfulness">—</span>
+            <div class="score-bar"><span class="score-fill" id="bar-faithfulness"></span></div>
+          </div>
+        </div>
+
+        <div class="faithfulness-status" id="faithfulness-status">
+          <h3 class="faithfulness-status-title">Faithfulness Status</h3>
+          <div class="faithfulness-status-row">
+            <span class="score-label">Overall faithfulness</span>
+            <span class="score-value" id="overall-faithfulness-score">—</span>
+          </div>
+          <div class="risk-badge-wrap" id="risk-badge-wrap">
+            <span class="risk-badge" id="risk-badge"></span>
+          </div>
+          <p class="faithfulness-status-note" id="faithfulness-status-note"></p>
+          <div class="flagged-sentences-wrap" id="flagged-sentences-wrap">
+            <h4 class="flagged-sentences-title">Sentences to review</h4>
+            <p class="flagged-sentences-intro">The following sentences have low similarity to the source and should be reviewed by the user.</p>
+            <ul class="flagged-sentences-list" id="flagged-sentences-list"></ul>
+          </div>
+        </div>
+
+        <div class="role-badge" id="role-badge"></div>
+
+        <div class="summary-block">
+          <h3>Executive Summary</h3>
+          <p id="executive-summary" class="executive-text"></p>
+        </div>
+
+        <div class="summary-block">
+          <h3>Bullet Insights</h3>
+          <ul id="bullet-insights" class="bullet-list"></ul>
+        </div>
+
+        <div class="summary-block">
+          <h3>Detailed Abstract</h3>
+          <p id="detailed-abstract" class="abstract-text"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Decision-Focused Intelligent Text Summarization System</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
